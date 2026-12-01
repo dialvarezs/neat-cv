@@ -18,8 +18,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run prek
-        uses: j178/prek-action@v3
-
+        uses: j178/prek-action@v3.1.2
   build:
     runs-on: ubuntu-latest
 
