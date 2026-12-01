@@ -286,6 +286,11 @@
         "https://scholar.google.com/citations?user=",
       ),
       ("orcid", "orcid", "https://orcid.org/"),
+      ("hugging-face", "hugging-face", "https://huggingface.com/"),
+      ("kaggle", "kaggle", "https://www.kaggle.com/"),
+      ("medium", "medium", "https://medium.com/@"),
+      ("dev", "dev", "https://dev.to/"),
+      ("npm", "npm", "https://www.npmjs.com/~"),
     )
 
     set text(size: 0.95em, fill: luma(100))
@@ -352,6 +357,25 @@
       contact-items += (
         [#v(-0.2em) #fa-icon(icon, fill: accent-color)],
         render(author),
+      )
+    }
+  }
+
+  if "custom-contact" in author {
+    for item in author.custom-contact {
+      let icon-cell = if "icon-name" in item and item.icon-name != none {
+        [#v(-0.2em) #fa-icon(item.icon-name, fill: accent-color)]
+      } else {
+        []
+      }
+      let content = if "url" in item and item.url != none {
+        link(item.url, item.label)
+      } else {
+        item.label
+      }
+      contact-items += (
+        icon-cell,
+        content,
       )
     }
   }

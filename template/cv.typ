@@ -1,4 +1,4 @@
-#import "@preview/neat-cv:1.2.0": (
+#import "@preview/neat-cv:1.3.0": (
   contact-info, cv, cv-thin-side, cv-with-side, email-link, entry, item-pills,
   item-with-level, publications, reference, social-links, thin-label,
   thin-metrics,

@@ -18,8 +18,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run prek
-        uses: j178/prek-action@v2
-
+        uses: j178/prek-action@v3.1.2
   build:
     runs-on: ubuntu-latest
 
@@ -31,7 +30,7 @@ jobs:
         uses: ./.github/actions/setup-fonts
         with:
           manifest-path: manifest.yml
-          font-awesome-version: "7.2.0"
+          font-awesome-version: "7.3.1"
 
       - name: Setup Just
         uses: extractions/setup-just@v4
