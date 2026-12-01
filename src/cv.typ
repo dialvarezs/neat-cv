@@ -47,7 +47,8 @@
 #let cv(
   /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `position` (string or array),
   /// `website`, `twitter`, `mastodon`, `matrix`, `github`, `gitlab`, `linkedin`, `researchgate`, `scholar`, `orcid`, `hugging-face`,
-  /// `kaggle`, `medium`, `dev`, `npm`, `custom-links` (array of dictionaries with `icon-name` (optional), `label`, and `url`).
+  /// `kaggle`, `medium`, `dev`, `npm`, `custom-links` (array of dictionaries with `icon-name` (optional), `label`, and `url`),
+  /// `custom-contact` (array of dictionaries with `icon-name` (optional), `label`, and `url` (optional), rendered by `contact-info`).
   /// -> dictionary
   author: (:),
   /// Profile picture

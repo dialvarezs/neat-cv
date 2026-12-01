@@ -148,6 +148,34 @@ And if you want a full-width layout, you can just use the components directly wi
 
 For a complete example, see the `template/cv.typ` file in the repository.
 
+### Custom contact items and links
+
+The built-in fields cover the usual cases. For anything else, `author` accepts two additional lists:
+
+- `custom-contact` adds rows to `contact-info()`, after email, phone and address. Each entry takes `label` plus optional `url` and `icon-name` (any Font Awesome icon).
+- `custom-links` adds icons to `social-links()`. Each entry takes `label`, `url` and an optional `icon-name`; the icon defaults to a generic link.
+
+```typst
+#show: cv.with(
+  author: (
+    firstname: "John",
+    lastname: "Smith",
+    email: "john.smith@example.com",
+    custom-contact: (
+      (
+        label: "ORCID 0000-0002-1825-0097",
+        url: "https://orcid.org/0000-0002-1825-0097",
+        icon-name: "orcid",
+      ),
+      (label: "Skype: john.smith", icon-name: "comment"),
+    ),
+    custom-links: (
+      (label: "Personal blog", url: "https://smith.dev", icon-name: "globe"),
+    ),
+  ),
+)
+```
+
 ### Cover Letter
 
 You can also create a matching cover letter:

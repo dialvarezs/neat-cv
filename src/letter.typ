@@ -10,7 +10,8 @@
 ///
 /// -> content
 #let letter(
-  /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `position` (string or array).
+  /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `position` (string or array),
+  /// `custom-contact` (array of dictionaries with `icon-name` (optional), `label`, and `url` (optional), rendered by `contact-info`).
   /// -> dictionary
   author: (:),
   /// Recipient address
