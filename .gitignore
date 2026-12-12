@@ -1,3 +1,5 @@
 *.pdf
 
+.dev-packages/
+
 .vscode/

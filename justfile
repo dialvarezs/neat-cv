@@ -40,6 +40,16 @@ compile-webp-doc doc page="1":
         just _compile-local {{ doc }} webp {{ page }} $output
     fi
 
+# Watch a document and recompile on change, against the local library
+watch doc="cv":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version="$(sed -n 's/^version = "\(.*\)"/\1/p' typst.toml | head -n 1)"
+    pkgdir=".dev-packages/preview/neat-cv"
+    mkdir -p "$pkgdir"
+    ln -sfnT "$PWD" "$pkgdir/$version"
+    typst watch --root . --package-path .dev-packages template/{{ doc }}.typ template/{{ doc }}.pdf
+
 # Compile with local library (for development)
 _compile-local doc format page="" output="":
     #!/usr/bin/env bash
@@ -62,7 +72,8 @@ _compile-webp input output page:
 
 # Clean generated files
 clean:
-    @rm -f template/*.tmp.typ template/*.pdf assets/cv_p*.webp assets/letter.webp
+    @rm -f template/*.tmp.typ template/*.pdf
+    @rm -rf .dev-packages
 
 # Format source files
 format:
