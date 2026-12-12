@@ -185,3 +185,49 @@ Sincerely,
 ```
 
 For a complete example, see the `template/letter.typ` file in the repository.
+
+## Agentic usage
+
+This repository bundles [Agent Skills](https://agentskills.io) for AI coding
+agents (e.g. [pi](https://github.com/earendil-works/pi), Claude Code). The
+skills live in `.agents/skills/`, are discovered automatically by agents from
+that directory, and can also be invoked explicitly via `/skill:<name>`.
+
+| Skill | Purpose |
+|---|---|
+| `neat-cv-watch-cv` | Live preview of the CV template: recompiles on save and opens the generated PDF with the system's default viewer |
+| `neat-cv-watch-letter` | Live preview of the cover letter template: same behavior, watching `template/letter.typ` |
+
+### Prerequisites
+
+- The [typst](https://typst.app/) CLI on your `PATH`
+- Bash with standard GNU tools (`sed`, `pgrep`/`pkill`, `nohup`)
+- A desktop session with `xdg-open` (from `xdg-utils`) to open the PDF
+
+### Platform support
+
+- **Linux (deb-based or otherwise)**: works as-is, as long as `xdg-open` is
+  installed (present on most desktop distributions).
+- **macOS**: not supported as-is — the script opens PDFs with `xdg-open`, which
+  does not exist on macOS. Port the script to the native `open` command if you
+  need it there.
+- **Windows**: not supported. Running under WSL may work for the watch
+  itself, but opening the PDF depends on the WSL/Windows interop setup.
+
+The template fonts (see [Requirements](#requirements)) must be installed on
+the system for a faithful local preview.
+
+### Why `*.watch.typ` files?
+
+The skills do not watch the template files directly.
+`template/cv.typ` and `template/letter.typ` import the published package
+(`@preview/neat-cv:…`) — end users of the template rely on that import, so it
+must stay as-is. A local development preview, however, needs to compile
+against the in-repo library (`lib.typ` and `src/`), and typst's watcher does
+not track files inside packages. The watch scripts therefore generate
+`template/cv.watch.typ` / `template/letter.watch.typ` — copies of the
+templates whose package import is rewritten to `../lib.typ` (the same rewrite
+`just compile-pdf` uses for local builds) — and watch those files instead.
+
+These `*.watch.typ` files are temporary build artifacts: they are recreated on
+start, removed by the `stop` command, and gitignored.
