@@ -266,7 +266,8 @@
 
 // ---- Social & Contact Info ----
 
-/// Displays all available social links for the author.
+/// Displays all available social links for the author. Links from the built-in
+/// social keys are followed by the entries of `custom-links`.
 ///
 /// -> content
 #let social-links() = (
@@ -333,7 +334,8 @@
   }
 )
 
-/// Displays the author's contact information (email, phone, address).
+/// Displays the author's contact information (email, phone, address), followed
+/// by the entries of `custom-contact`.
 ///
 /// -> content
 #let contact-info() = context {
