@@ -13,6 +13,11 @@ inputs:
 runs:
   using: 'composite'
   steps:
+    # shortcut: fontist's deps ship a clashing executable, remove once `gem install fontist` works again
+    - name: Work around fontist gem conflict
+      shell: bash
+      run: 'echo "install: --force" >> ~/.gemrc'
+
     - name: Setup Fontist
       uses: fontist/setup-fontist@v2
 
