@@ -13,8 +13,39 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Setup Fontist
-      uses: fontist/setup-fontist@v2
+    - name: Setup Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.3'
+
+    # NOTE: We cannot use fontist/setup-fontist@v2 right now:
+    # fontisan 0.4.57 (2026-12-12) switched from `lutaml-model ~> 0.8` to
+    # `lutaml ~> 0.12`, and both `lutaml` and `lutaml-model` ship an
+    # executable named `lutaml-lml-lsp`. A fresh `gem install fontist`
+    # therefore aborts with:
+    #   "lutaml-lml-lsp" from lutaml-model conflicts with installed
+    #    executable from lutaml
+    # Workaround: install the last fontisan that depends on lutaml-model
+    # only (0.4.56), explicitly pinned in the same `gem install` command,
+    # so the conflicting `lutaml` gem is never pulled in.
+    - name: Install Fontist
+      shell: bash
+      run: |
+        export GEM_HOME="$HOME/.gem-fontist"
+        export GEM_PATH="$GEM_HOME"
+        # Pin fontisan explicitly in the SAME gem install invocation: with
+        # default resolution gem would otherwise upgrade fontisan to 0.4.57,
+        # which pulls in `lutaml` and triggers the executable conflict.
+        gem install fontist:3.0.49 fontisan:0.4.56 --no-document
+        echo "$GEM_HOME/bin" >> "$GITHUB_PATH"
+        echo "GEM_HOME=$GEM_HOME" >> "$GITHUB_ENV"
+        fontist --version
+
+    - name: Cache fontist fonts
+      uses: actions/cache@v4
+      with:
+        path: ~/.fontist
+        key: fontist-fonts-${{ hashFiles(inputs.manifest-path) }}
 
     - name: Install fonts from manifest
       shell: bash
