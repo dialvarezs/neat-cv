@@ -185,3 +185,14 @@ Sincerely,
 ```
 
 For a complete example, see the `template/letter.typ` file in the repository.
+
+## Agentic usage
+
+This repository bundles [Agent Skills](https://agentskills.io) for AI coding
+agents (e.g. [pi](https://github.com/earendil-works/pi), Claude Code). The
+skills live in `.agents/skills/`, are discovered automatically by agents from
+that directory, and can also be invoked explicitly via `/skill:<name>`.
+
+| Skill | Purpose |
+|---|---|
+| `neat-cv-optimize` | Optimizes the CV |
