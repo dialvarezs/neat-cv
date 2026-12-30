@@ -1,22 +1,24 @@
-#import "@preview/datify:1.3.0": custom-date-format
-#import "state.typ": (
-  DOT_SEPARATOR, FOOTER_FONT_SIZE_SCALE, HEADER_BODY_GAP, PAGE_MARGIN,
-  __st-author, __st-theme, __stroke_length,
-)
 #import "components.typ": contact-info
+#import "cv.typ": __document, cv-with-side
 
 
-/// Cover Letter layout.
+/// Cover Letter layout. Takes the same arguments as `cv`, plus the recipient.
 ///
 /// -> content
 #let letter(
-  /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `position` (string or array),
+  /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `matrix`, `position` (string or array),
+  /// `links` (dictionary rendered by `social-links` in the given order: either `website`, `twitter`, `mastodon`, `github`, `gitlab`, `linkedin`,
+  /// `researchgate`, `scholar`, `orcid`, `hugging-face`, `kaggle`, `medium`, `dev` or `npm` with a string, or any label with a dictionary
+  /// with `url` and `icon` (optional)),
   /// `custom-contact` (array of dictionaries with `icon-name` (optional), `label`, and `url` (optional), rendered by `contact-info`).
   /// -> dictionary
   author: (:),
   /// Recipient address
   /// -> content
   recipient: [],
+  /// Heading for the contact information in the sidebar
+  /// -> content
+  contact-title: [Contact],
   /// Profile picture
   /// -> image | none
   profile-picture: none,
@@ -25,10 +27,10 @@
   accent-color: rgb("#408abb"),
   /// Main text color
   /// -> color
-  font-color: rgb("#333333"),
-  /// Color for header text
+  font-color: rgb("#222222"),
+  /// Color for header background
   /// -> color
-  header-text-color: luma(50),
+  header-color: luma(50),
   /// Date string for footer
   /// -> string | auto
   date: auto,
@@ -44,9 +46,17 @@
   /// Paper size
   /// -> string
   paper-size: "us-letter",
-  /// Profile picture size
-  /// -> length
-  profile-picture-size: 4cm,
+  /// Layout overrides. Override any subset of:
+  /// - `side-width`
+  /// - `header-padding` (header block bottom padding)
+  /// - `header-body-gap`
+  /// - `page-margin-x`
+  /// - `page-margin-y`
+  /// -> dictionary
+  layout-overrides: (:),
+  /// Extra line below the default footer (e.g. a data processing consent)
+  /// -> content | none
+  footer-note: none,
   /// Optional custom footer
   /// -> content | auto
   footer: auto,
@@ -54,137 +64,32 @@
   /// -> content
   body,
 ) = {
-  context {
-    __st-theme.update((
-      font-color: font-color,
-      accent-color: accent-color,
-      header-color: header-text-color,
-      fonts: (heading: heading-font, body: body-font),
-    ))
-
-    __st-author.update(author)
-  }
-
-  show: body => (
-    context {
-      set document(
-        title: "Cover Letter",
-        author: (
-          author.at("firstname", default: "")
-            + " "
-            + author.at("lastname", default: "")
-        ),
-      )
-
-      body
-    }
+  show: __document.with(
+    title: "Cover Letter",
+    footer-label: "Cover Letter",
+    author: author,
+    profile-picture: profile-picture,
+    accent-color: accent-color,
+    font-color: font-color,
+    header-color: header-color,
+    date: date,
+    heading-font: heading-font,
+    body-font: body-font,
+    body-font-size: body-font-size,
+    paper-size: paper-size,
+    layout-overrides: layout-overrides,
+    footer-note: footer-note,
+    footer: footer,
   )
 
-  set text(
-    font: body-font,
-    size: body-font-size,
-    weight: "light",
-    fill: font-color,
-  )
-
-  set page(
-    paper: paper-size,
-    margin: PAGE_MARGIN,
-    footer: if footer == auto {
-      [
-        #set text(
-          size: FOOTER_FONT_SIZE_SCALE * 1em,
-          fill: font-color.lighten(50%),
-        )
-        #align(
-          center,
-          [
-            #author.firstname #author.lastname Cover Letter
-            #box(inset: (x: 0.3em / FOOTER_FONT_SIZE_SCALE), sym.dot.c)
-            #if date == auto {
-              context custom-date-format(
-                datetime.today(),
-                pattern: "MMMM, yyyy",
-                lang: text.lang,
-              )
-            } else {
-              date
-            }
-          ],
-        )
-      ]
-    } else {
-      footer
-    },
-  )
-
-  set par(spacing: 0.75em, justify: true)
-
-  let head = {
-    context {
-      block(
-        inset: (
-          left: page.margin.left,
-          right: page.margin.right,
-          top: page.margin.top,
-          bottom: page.margin.top,
-        ),
-        grid(
-          columns: (profile-picture-size, auto),
-          gutter: page.margin.left,
-          if profile-picture != none {
-            block(
-              clip: true,
-              stroke: accent-color + __stroke_length(1),
-              radius: profile-picture-size / 2,
-              profile-picture,
-            )
-          },
-          block(width: 100%)[
-            #align(left)[
-              #set text(fill: header-text-color, font: heading-font)
-
-              #text(size: 2em)[
-                #text(weight: "light")[#author.firstname]
-                #text(weight: "medium")[#author.lastname]
-              ]
-
-              #v(-0.5em)
-
-              #if "position" in author {
-                let position = if type(author.position) == array {
-                  author.position.join(DOT_SEPARATOR)
-                } else {
-                  author.position
-                }
-                text(
-                  size: 0.95em,
-                  fill: luma(200),
-                  weight: "regular",
-                )[#smallcaps(position)]
-              }
-
-              #text(size: 0.8em)[
-                #contact-info()
-              ]
-            ]
-
-            #align(right, text(size: 0.8em, recipient))
-          ],
-        ),
-      )
-    }
-  }
-
-  head
-
-  v(HEADER_BODY_GAP)
-
-  set par(spacing: 1.20em, justify: true)
-
-  block(
-    width: 100%,
-    inset: (left: 2cm, right: 2cm, top: 1cm),
-    body,
-  )
+  cv-with-side[
+    #heading(outlined: false, contact-title)
+    #contact-info()
+  ][
+    #v(6mm)
+    #text(size: 0.9em, recipient)
+    #v(1.6em)
+    #set par(spacing: 1.2em, justify: true, leading: 0.72em)
+    #body
+  ]
 }
