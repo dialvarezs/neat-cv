@@ -1,27 +1,10 @@
-#import "@preview/neat-cv:1.3.0": letter
+#import "@preview/neat-cv:2.0.0": letter
+#import "profile.typ": profile
 
 #set text(lang: "en")  // Change to display date in your language
 
 #show: letter.with(
-  author: (
-    firstname: "Emmet",
-    lastname: "Brown",
-    email: "doc.brown@hillvalley.edu",
-    address: [1640 Riverside Drive\ Hill Valley\ California, USA],
-    phone: "(555) 121-1955",
-    position: ("Inventor", "Theoretical Physicist"),
-  ),
-  profile-picture: image("profile.png"),
-  accent-color: rgb("#4682b4"),
-  // font-color: rgb("#333333"),
-  header-text-color: rgb("#3b4f60"),
-  // date: auto,
-  // heading-font: "Fira Sans",
-  // body-font: ("Noto Sans", "Roboto"),
-  // body-font-size: 10.5pt,
-  // paper-size: "us-letter",
-  // profile-picture-size: 4cm,
-  // footer: auto,
+  ..profile,
   recipient: [
     Scrooge McDuck\
     Business tycoon inc.\
