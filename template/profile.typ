@@ -24,7 +24,9 @@
         icon: "car", // Font Awesome icon name
         url: "https://en.wikipedia.org/wiki/DeLorean_time_machine",
       ),
-      "Back to the Future": (url: "https://www.backtothefuture.com/"),
+      "Back to the Future": (
+        url: "https://www.backtothefuture.com/",
+      ),
     ),
   ),
   profile-picture: image("profile.png"),

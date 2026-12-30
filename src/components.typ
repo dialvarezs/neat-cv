@@ -243,10 +243,7 @@
   gitlab: ("gitlab", "https://gitlab.com/"),
   linkedin: ("linkedin", "https://www.linkedin.com/in/"),
   researchgate: ("researchgate", "https://www.researchgate.net/profile/"),
-  scholar: (
-    "google-scholar",
-    "https://scholar.google.com/citations?user=",
-  ),
+  scholar: ("google-scholar", "https://scholar.google.com/citations?user="),
   orcid: ("orcid", "https://orcid.org/"),
   hugging-face: ("hugging-face", "https://huggingface.co/"),
   kaggle: ("kaggle", "https://www.kaggle.com/"),
