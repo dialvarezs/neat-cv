@@ -1,8 +1,9 @@
 #import "@preview/datify:1.3.0": custom-date-format
 #import "state.typ": (
-  DEFAULT_LAYOUT_SIZES, DOT_SEPARATOR, FOOTER_FONT_SIZE_SCALE,
-  SIDE_CONTENT_FONT_SIZE_SCALE, THIN_SIDE_WIDTH, __hairline, __st-author,
-  __st-layout-sizes, __st-profile-picture, __st-theme, __stroke_length,
+  DEFAULT_LAYOUT_SIZES, DEFAULT_STYLE, DOT_SEPARATOR, FOOTER_FONT_SIZE_SCALE,
+  SIDE_CONTENT_FONT_SIZE_SCALE, THIN_SIDE_WIDTH, __hairline, __muted-color,
+  __st-author, __st-layout-sizes, __st-profile-picture, __st-theme,
+  __stroke_length,
 )
 
 
@@ -95,18 +96,18 @@
   /// -> string
   footer-label: "",
   author: (:),
-  profile-picture: none,
-  accent-color: none,
-  font-color: none,
-  header-color: none,
-  date: auto,
-  heading-font: none,
-  body-font: none,
-  body-font-size: none,
-  paper-size: none,
-  layout-overrides: (:),
-  footer-note: none,
-  footer: auto,
+  profile-picture: DEFAULT_STYLE.profile-picture,
+  accent-color: DEFAULT_STYLE.accent-color,
+  font-color: DEFAULT_STYLE.font-color,
+  header-color: DEFAULT_STYLE.header-color,
+  date: DEFAULT_STYLE.date,
+  heading-font: DEFAULT_STYLE.heading-font,
+  body-font: DEFAULT_STYLE.body-font,
+  body-font-size: DEFAULT_STYLE.body-font-size,
+  paper-size: DEFAULT_STYLE.paper-size,
+  layout-overrides: DEFAULT_STYLE.layout-overrides,
+  footer-note: DEFAULT_STYLE.footer-note,
+  footer: DEFAULT_STYLE.footer,
   body,
 ) = {
   let dim = DEFAULT_LAYOUT_SIZES + layout-overrides
@@ -147,7 +148,7 @@
       set align(center)
       set text(
         size: FOOTER_FONT_SIZE_SCALE * 1em,
-        fill: font-color.lighten(50%),
+        fill: __muted-color(theme),
       )
 
       context {
@@ -193,7 +194,7 @@
     },
   )
 
-  set par(spacing: 0.75em)
+  set par(spacing: 0.75em, justify: true)
 
   // Header
   context block(
@@ -257,31 +258,31 @@
   author: (:),
   /// Profile picture
   /// -> image | none
-  profile-picture: none,
+  profile-picture: DEFAULT_STYLE.profile-picture,
   /// Accent color for highlights
   /// -> color
-  accent-color: rgb("#408abb"),
+  accent-color: DEFAULT_STYLE.accent-color,
   /// Main text color
   /// -> color
-  font-color: rgb("#222222"),
+  font-color: DEFAULT_STYLE.font-color,
   /// Color for header background
   /// -> color
-  header-color: luma(50),
+  header-color: DEFAULT_STYLE.header-color,
   /// Date string for footer
   /// -> string | auto
-  date: auto,
+  date: DEFAULT_STYLE.date,
   /// Font for headings
   /// -> string
-  heading-font: "Fira Sans",
+  heading-font: DEFAULT_STYLE.heading-font,
   /// Font(s) for body text
   /// -> array
-  body-font: ("Noto Sans", "Roboto"),
+  body-font: DEFAULT_STYLE.body-font,
   /// Font size for body text
   /// -> length
-  body-font-size: 10.5pt,
+  body-font-size: DEFAULT_STYLE.body-font-size,
   /// Paper size
   /// -> string
-  paper-size: "us-letter",
+  paper-size: DEFAULT_STYLE.paper-size,
   /// Layout overrides. Override any subset of:
   /// - `side-width`
   /// - `header-padding` (header block bottom padding)
@@ -289,13 +290,13 @@
   /// - `page-margin-x`
   /// - `page-margin-y`
   /// -> dictionary
-  layout-overrides: (:),
+  layout-overrides: DEFAULT_STYLE.layout-overrides,
   /// Extra line below the default footer (e.g. a data processing consent)
   /// -> content | none
-  footer-note: none,
+  footer-note: DEFAULT_STYLE.footer-note,
   /// Optional custom footer
   /// -> content | auto
-  footer: auto,
+  footer: DEFAULT_STYLE.footer,
   /// Main content of the CV
   /// -> content
   body,
@@ -321,8 +322,9 @@
 
 // ---- CV Layout Sections ----
 
-/// Layout section with a full sidebar. Equivalent to the old global `side()` + body approach.
-/// A single call wrapping all content produces the same result as before.
+/// Layout section with a full sidebar. Wrap the sidebar content and the main
+/// content in a single call, and use `colbreak()` inside either column to
+/// continue on the next page.
 ///
 /// -> content
 #let cv-with-side(
@@ -339,11 +341,11 @@
   let margin-x = dim.page-margin-x
   let profile-picture = __st-profile-picture.final()
   let picture-size = side-width * 0.9
-  // Only the first sidebar can overlap the header
-  let header-overlap = if (
-    __picture-in-header()
-      and query(selector(<__neat-cv-side>).before(here())).len() == 0
-  ) {
+  // The picture is drawn, and overlaps the header, only in the first section
+  let is-first-section = (
+    query(selector(<__neat-cv-side>).before(here())).len() == 0
+  )
+  let header-overlap = if is-first-section and __picture-in-header() {
     // Keep the picture inside the page when the header is short
     (
       dim.header-body-gap
@@ -370,6 +372,7 @@
     },
     {
       set text(size: SIDE_CONTENT_FONT_SIZE_SCALE * 1em)
+      set par(justify: false)
 
       show heading.where(depth: 1): it => __section-heading(
         theme,
@@ -377,7 +380,7 @@
         above: 2em,
       )
 
-      if profile-picture != none {
+      if profile-picture != none and is-first-section {
         place(top + center, dy: -header-overlap, box(
           clip: true,
           stroke: white + __stroke_length(2.5),
@@ -428,6 +431,7 @@
       (left: margin-x / 2, y: 1mm)
     },
     {
+      set par(justify: false)
       side-content
       v(1fr)
     },

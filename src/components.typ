@@ -2,8 +2,8 @@
 #import "state.typ": (
   DOT_SEPARATOR, ENTRY_CONTENT_FONT_SIZE_SCALE, ENTRY_DATE_FONT_SIZE_SCALE,
   ENTRY_LEFT_COLUMN_WIDTH, ITEM_PILLS_FONT_SIZE_SCALE, LEVEL_BAR_HEIGHT,
-  SIDE_CONTENT_FONT_SIZE_SCALE, __muted-color, __st-author, __st-theme,
-  __stroke_length,
+  SIDE_CONTENT_FONT_SIZE_SCALE, __faint-accent, __muted-color, __st-author,
+  __st-theme, __stroke_length, __track-color,
 )
 
 
@@ -70,7 +70,7 @@
     block(
       width: width,
       height: LEVEL_BAR_HEIGHT,
-      fill: accent-color-value.lighten(78%),
+      fill: __track-color(accent-color-value),
       rect(width: level * 100%, height: 100%, fill: accent-color-value),
     )
   }
@@ -90,15 +90,15 @@
   context {
     let theme = __st-theme.final()
 
-    set text(size: ITEM_PILLS_FONT_SIZE_SCALE * 1em, spacing: 0.5em)
+    set text(size: ITEM_PILLS_FONT_SIZE_SCALE * 1em, spacing: 100%)
     set par(justify: justify)
 
     block(
       items
         .map(item => box(
           inset: (x: 0.5em, y: 0.42em),
-          stroke: theme.accent-color.lighten(40%) + __stroke_length(0.5),
-          text(spacing: 100%, item),
+          stroke: __faint-accent(theme.accent-color) + __stroke_length(0.5),
+          item,
         ))
         .join(" "),
     )
@@ -248,7 +248,7 @@
     "https://scholar.google.com/citations?user=",
   ),
   orcid: ("orcid", "https://orcid.org/"),
-  hugging-face: ("hugging-face", "https://huggingface.com/"),
+  hugging-face: ("hugging-face", "https://huggingface.co/"),
   kaggle: ("kaggle", "https://www.kaggle.com/"),
   medium: ("medium", "https://medium.com/@"),
   dev: ("dev", "https://dev.to/"),

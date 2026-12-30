@@ -1,5 +1,6 @@
 #import "components.typ": contact-info
 #import "cv.typ": __document, cv-with-side
+#import "state.typ": DEFAULT_STYLE
 
 
 /// Cover Letter layout. Takes the same arguments as `cv`, plus the recipient.
@@ -21,31 +22,31 @@
   contact-title: [Contact],
   /// Profile picture
   /// -> image | none
-  profile-picture: none,
+  profile-picture: DEFAULT_STYLE.profile-picture,
   /// Accent color for highlights
   /// -> color
-  accent-color: rgb("#408abb"),
+  accent-color: DEFAULT_STYLE.accent-color,
   /// Main text color
   /// -> color
-  font-color: rgb("#222222"),
+  font-color: DEFAULT_STYLE.font-color,
   /// Color for header background
   /// -> color
-  header-color: luma(50),
+  header-color: DEFAULT_STYLE.header-color,
   /// Date string for footer
   /// -> string | auto
-  date: auto,
+  date: DEFAULT_STYLE.date,
   /// Font for headings
   /// -> string
-  heading-font: "Fira Sans",
+  heading-font: DEFAULT_STYLE.heading-font,
   /// Font(s) for body text
   /// -> array
-  body-font: ("Noto Sans", "Roboto"),
+  body-font: DEFAULT_STYLE.body-font,
   /// Font size for body text
   /// -> length
-  body-font-size: 10.5pt,
+  body-font-size: DEFAULT_STYLE.body-font-size,
   /// Paper size
   /// -> string
-  paper-size: "us-letter",
+  paper-size: DEFAULT_STYLE.paper-size,
   /// Layout overrides. Override any subset of:
   /// - `side-width`
   /// - `header-padding` (header block bottom padding)
@@ -53,13 +54,13 @@
   /// - `page-margin-x`
   /// - `page-margin-y`
   /// -> dictionary
-  layout-overrides: (:),
+  layout-overrides: DEFAULT_STYLE.layout-overrides,
   /// Extra line below the default footer (e.g. a data processing consent)
   /// -> content | none
-  footer-note: none,
+  footer-note: DEFAULT_STYLE.footer-note,
   /// Optional custom footer
   /// -> content | auto
-  footer: auto,
+  footer: DEFAULT_STYLE.footer,
   /// Main content of the letter
   /// -> content
   body,
@@ -89,7 +90,7 @@
     #v(6mm)
     #text(size: 0.9em, recipient)
     #v(1.6em)
-    #set par(spacing: 1.2em, justify: true, leading: 0.72em)
+    #set par(spacing: 1.2em, leading: 0.72em)
     #body
   ]
 }

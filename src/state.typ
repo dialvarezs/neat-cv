@@ -44,6 +44,46 @@
 /// Global state holding the merged layout sizes, set by `cv()`.
 #let __st-layout-sizes = state("layout-sizes", DEFAULT_LAYOUT_SIZES)
 
+/// Default style options shared by `cv()` and `letter()`.
+#let DEFAULT_STYLE = (
+  /// Profile picture
+  /// -> image | none
+  profile-picture: none,
+  /// Accent color for highlights
+  /// -> color
+  accent-color: rgb("#408abb"),
+  /// Main text color
+  /// -> color
+  font-color: rgb("#222222"),
+  /// Color for header background
+  /// -> color
+  header-color: luma(50),
+  /// Date string for footer
+  /// -> string | auto
+  date: auto,
+  /// Font for headings
+  /// -> string
+  heading-font: "Fira Sans",
+  /// Font(s) for body text
+  /// -> array
+  body-font: ("Noto Sans", "Roboto"),
+  /// Font size for body text
+  /// -> length
+  body-font-size: 10.5pt,
+  /// Paper size
+  /// -> string
+  paper-size: "us-letter",
+  /// Layout overrides (see `DEFAULT_LAYOUT_SIZES`)
+  /// -> dictionary
+  layout-overrides: (:),
+  /// Extra line below the default footer (e.g. a data processing consent)
+  /// -> content | none
+  footer-note: none,
+  /// Optional custom footer
+  /// -> content | auto
+  footer: auto,
+)
+
 
 /// Dot separator used between inline items (footer, position list, etc.)
 #let DOT_SEPARATOR = box(inset: (x: 0.5em), sym.dot.c)
@@ -56,14 +96,24 @@
 /// -> length
 #let __stroke_length(x) = x * 1pt
 
-/// Color for secondary text (dates, locations, notes).
+/// Color for secondary text (dates, locations, notes, footer).
 ///
 /// -> color
 #let __muted-color(theme) = theme.font-color.lighten(35%)
+
+/// Faint tint of an accent color, for thin lines and outlines.
+///
+/// -> color
+#let __faint-accent(color) = color.lighten(50%)
+
+/// Pale tint of an accent color, used as the background of level bars.
+///
+/// -> color
+#let __track-color(color) = color.lighten(78%)
 
 /// Stroke for the thin decorative lines.
 ///
 /// -> stroke
 #let __hairline(theme) = (
-  theme.accent-color.lighten(55%) + __stroke_length(0.5)
+  __faint-accent(theme.accent-color) + __stroke_length(0.5)
 )

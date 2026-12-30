@@ -77,4 +77,4 @@ clean:
 
 # Format source files
 format:
-    @typstyle -i lib.typ $(printf "template/%s.typ " {{ docs }})
+    @typstyle -i lib.typ src/*.typ template/*.typ
