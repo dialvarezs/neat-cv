@@ -1,9 +1,11 @@
 #import "@preview/datify:1.3.0": custom-date-format
+#import "@preview/fontawesome:0.6.2": fa-icon
+#import "components.typ": __contact-items
 #import "state.typ": (
   DEFAULT_LAYOUT_SIZES, DEFAULT_STYLE, DOT_SEPARATOR, FOOTER_FONT_SIZE_SCALE,
-  SIDE_CONTENT_FONT_SIZE_SCALE, THIN_SIDE_WIDTH, __hairline, __muted-color,
-  __st-author, __st-layout-sizes, __st-profile-picture, __st-theme,
-  __stroke_length,
+  HEADER_PICTURE_SIZE, SIDE_CONTENT_FONT_SIZE_SCALE, THIN_SIDE_WIDTH,
+  __hairline, __muted-color, __st-author, __st-layout-sizes,
+  __st-profile-picture, __st-theme, __stroke_length,
 )
 
 
@@ -66,6 +68,55 @@
   #box(width: 1fr, line(length: 100%, stroke: __hairline(theme)))
 ]
 
+/// Profile picture cropped to a circle.
+///
+/// -> content
+#let __round-picture(
+  /// Profile picture
+  /// -> image
+  picture,
+  /// Diameter
+  /// -> length
+  size,
+) = box(
+  clip: true,
+  stroke: white + __stroke_length(2.5),
+  radius: 50%,
+  width: size,
+  height: size,
+  {
+    set image(width: 100%, height: 100%, fit: "cover")
+    picture
+  },
+)
+
+/// Contact information for the header, aligned to the right.
+///
+/// -> content
+#let __header-contact(
+  /// Author information
+  /// -> dictionary
+  author,
+) = {
+  set text(size: SIDE_CONTENT_FONT_SIZE_SCALE * 1em)
+  set par(justify: false)
+  // Keep multi-line addresses in one row
+  show linebreak: [, ]
+
+  grid(
+    columns: 2,
+    align: (right, center),
+    column-gutter: 0.6em,
+    row-gutter: 0.85em,
+    ..__contact-items(author)
+      .map(((icon, body)) => (
+        body,
+        if icon != none { move(dy: -0.14em, fa-icon(icon, size: 0.95em)) },
+      ))
+      .flatten()
+  )
+}
+
 /// Whether the profile picture overlaps the header, i.e. there is a picture and
 /// `cv-with-side` comes right after the header. Requires context.
 ///
@@ -106,6 +157,7 @@
   body-font-size: DEFAULT_STYLE.body-font-size,
   paper-size: DEFAULT_STYLE.paper-size,
   layout-overrides: DEFAULT_STYLE.layout-overrides,
+  header-contact: DEFAULT_STYLE.header-contact,
   footer-note: DEFAULT_STYLE.footer-note,
   footer: DEFAULT_STYLE.footer,
   body,
@@ -214,26 +266,54 @@
   )[
     #set text(fill: white, font: heading-font) // if you see a warning here, your font was not found/loaded
 
-    #text(size: 3em)[
-      #text(weight: "light")[#author.firstname]
-      #text(weight: "medium")[#author.lastname]
-    ]
+    // Without a sidebar, the picture goes inside the header
+    #let has-picture = (
+      profile-picture != none and query(<__neat-cv-side>).len() == 0
+    )
 
-    #if "position" in author {
-      let position = if type(author.position) == array {
-        author.position.join(DOT_SEPARATOR)
-      } else {
-        author.position
-      }
-      v(-0.75em)
-      text(
-        fill: white.transparentize(22%),
-        weight: "regular",
-        smallcaps(
-          position,
-        ),
-      )
-    }
+    // Same space above and below the picture
+    #show: pad.with(top: if has-picture {
+      dim.header-padding - dim.page-margin-y
+    } else {
+      0pt
+    })
+
+    #grid(
+      columns: (auto, 1fr, auto),
+      align: horizon,
+      if has-picture {
+        pad(
+          right: dim.page-margin-x / 2,
+          __round-picture(profile-picture, HEADER_PICTURE_SIZE),
+        )
+      },
+      [
+        #text(size: 3em)[
+          #text(weight: "light")[#author.firstname]
+          #text(weight: "medium")[#author.lastname]
+        ]
+
+        #if "position" in author {
+          let position = if type(author.position) == array {
+            author.position.join(DOT_SEPARATOR)
+          } else {
+            author.position
+          }
+          v(-0.75em)
+          text(
+            fill: white.transparentize(22%),
+            weight: "regular",
+            smallcaps(
+              position,
+            ),
+          )
+        }
+      ],
+      if header-contact {
+        set text(font: body-font, weight: "light")
+        __header-contact(author)
+      },
+    )
   ]
 
   v(dim.header-body-gap)
@@ -291,6 +371,9 @@
   /// - `page-margin-y`
   /// -> dictionary
   layout-overrides: DEFAULT_STYLE.layout-overrides,
+  /// Show the contact information in the header
+  /// -> boolean
+  header-contact: DEFAULT_STYLE.header-contact,
   /// Extra line below the default footer (e.g. a data processing consent)
   /// -> content | none
   footer-note: DEFAULT_STYLE.footer-note,
@@ -314,6 +397,7 @@
   body-font-size: body-font-size,
   paper-size: paper-size,
   layout-overrides: layout-overrides,
+  header-contact: header-contact,
   footer-note: footer-note,
   footer: footer,
   body,
@@ -381,16 +465,9 @@
       )
 
       if profile-picture != none and is-first-section {
-        place(top + center, dy: -header-overlap, box(
-          clip: true,
-          stroke: white + __stroke_length(2.5),
-          radius: 50%,
-          width: picture-size,
-          height: picture-size,
-          {
-            set image(width: 100%, height: 100%, fit: "cover")
-            profile-picture
-          },
+        place(top + center, dy: -header-overlap, __round-picture(
+          profile-picture,
+          picture-size,
         ))
         v(picture-size - header-overlap + 5mm)
       }

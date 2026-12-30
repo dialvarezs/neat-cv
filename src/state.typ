@@ -12,6 +12,8 @@
 #let FOOTER_FONT_SIZE_SCALE = 0.7
 /// Gap between the header (colored block at the top) and body
 #let HEADER_BODY_GAP = 6mm
+/// Diameter of the profile picture when it goes inside the header
+#let HEADER_PICTURE_SIZE = 2.5cm
 /// Horizontal page margin
 #let HORIZONTAL_PAGE_MARGIN = 12mm
 /// Vertical page margin
@@ -78,6 +80,7 @@
   layout-overrides: (:),
   /// Extra line below the default footer (e.g. a data processing consent)
   /// -> content | none
+  header-contact: false,
   footer-note: none,
   /// Optional custom footer
   /// -> content | auto

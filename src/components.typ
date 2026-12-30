@@ -299,13 +299,14 @@
   }
 )
 
-/// Displays the author's contact information (email, phone, address), followed
-/// by the entries of `custom-contact`.
+/// Contact information as `(icon, content)` pairs, see `__icon-rows`.
 ///
-/// -> content
-#let contact-info() = context {
-  let author = __st-author.final()
-
+/// -> array
+#let __contact-items(
+  /// Author information
+  /// -> dictionary
+  author,
+) = {
   let contact-defs = (
     ("email", "envelope", a => link("mailto:" + a.email, a.email)),
     ("phone", "mobile-screen", a => link("tel:" + a.phone, a.phone)),
@@ -330,8 +331,16 @@
     ))
   }
 
-  __icon-rows(contact-items)
+  contact-items
 }
+
+/// Displays the author's contact information (email, phone, address), followed
+/// by the entries of `custom-contact`.
+///
+/// -> content
+#let contact-info() = context __icon-rows(
+  __contact-items(__st-author.final()),
+)
 
 
 // ---- Thin Sidebar Helpers ----

@@ -5,6 +5,7 @@
 
 #show: letter.with(
   ..profile,
+  header-contact: true, // Set to false to use a sidebar instead
   recipient: [
     Scrooge McDuck\
     Business tycoon inc.\

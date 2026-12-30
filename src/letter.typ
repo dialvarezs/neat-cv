@@ -17,7 +17,8 @@
   /// Recipient address
   /// -> content
   recipient: [],
-  /// Heading for the contact information in the sidebar
+  /// Heading for the contact information in the sidebar, unused with
+  /// `header-contact`
   /// -> content
   contact-title: [Contact],
   /// Profile picture
@@ -55,6 +56,10 @@
   /// - `page-margin-y`
   /// -> dictionary
   layout-overrides: DEFAULT_STYLE.layout-overrides,
+  /// Show the contact information in the header. Removes the sidebar, so
+  /// the letter uses the full width
+  /// -> boolean
+  header-contact: DEFAULT_STYLE.header-contact,
   /// Extra line below the default footer (e.g. a data processing consent)
   /// -> content | none
   footer-note: DEFAULT_STYLE.footer-note,
@@ -79,18 +84,27 @@
     body-font-size: body-font-size,
     paper-size: paper-size,
     layout-overrides: layout-overrides,
+    header-contact: header-contact,
     footer-note: footer-note,
     footer: footer,
   )
 
-  cv-with-side[
-    #heading(outlined: false, contact-title)
-    #contact-info()
-  ][
-    #v(6mm)
-    #text(size: 0.9em, recipient)
-    #v(1.6em)
-    #set par(spacing: 1.2em, leading: 0.72em)
-    #body
-  ]
+  let content = {
+    text(size: 0.9em, recipient)
+    v(1.6em)
+    set par(spacing: 1.2em, leading: 0.72em)
+    body
+  }
+
+  if header-contact {
+    pad(x: 1.3cm, top: 6mm, content)
+  } else {
+    cv-with-side[
+      #heading(outlined: false, contact-title)
+      #contact-info()
+    ][
+      #v(6mm)
+      #content
+    ]
+  }
 }

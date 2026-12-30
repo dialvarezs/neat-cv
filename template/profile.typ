@@ -37,6 +37,7 @@
   // body-font-size: 10.5pt,
   // paper-size: "us-letter",
   // layout-overrides: (side-width: 4.3cm, header-padding: 7mm, header-body-gap: 6mm, page-margin-x: 12mm, page-margin-y: 15mm),
+  // header-contact: false,
   // footer-note: none,
   // footer: auto,
 )
