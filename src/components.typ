@@ -1,73 +1,42 @@
 #import "@preview/fontawesome:0.6.2": fa-icon
 #import "state.typ": (
   DOT_SEPARATOR, ENTRY_CONTENT_FONT_SIZE_SCALE, ENTRY_DATE_FONT_SIZE_SCALE,
-  ENTRY_LEFT_COLUMN_WIDTH, ITEM_PILLS_FONT_SIZE_SCALE, LEVEL_BAR_BOX_HEIGHT,
-  LEVEL_BAR_GAP_SIZE, SIDE_CONTENT_FONT_SIZE_SCALE, __st-author, __st-theme,
+  ENTRY_LEFT_COLUMN_WIDTH, ITEM_PILLS_FONT_SIZE_SCALE, LEVEL_BAR_HEIGHT,
+  SIDE_CONTENT_FONT_SIZE_SCALE, __muted-color, __st-author, __st-theme,
   __stroke_length,
 )
 
 
 // ---- Icon & Visual Helpers ----
 
-/// Draws a circular FontAwesome icon.
+/// Displays rows of FontAwesome icon + content.
 ///
 /// -> content
-#let __fa-icon-outline(
-  /// FontAwesome icon name
-  /// -> string
-  icon,
-  /// Icon size
-  /// -> length
-  size: 1.5em,
-) = (
-  context {
-    let theme = __st-theme.final()
+#let __icon-rows(
+  /// Array of `(icon, content)` pairs. `icon` can be `none`.
+  /// -> array
+  rows,
+) = context {
+  let accent-color = __st-theme.final().accent-color
 
-    box(
-      fill: theme.accent-color.lighten(10%),
-      width: size,
-      height: size,
-      radius: size / 2,
-      align(
-        center + horizon,
-        [
-          // Adjust vertical position slightly to center the icon
-          #v(-0.15 * size)
-          #fa-icon(icon, fill: white, size: size - .55em)
-        ],
-      ),
+  if rows.len() > 0 {
+    grid(
+      columns: (1.2em, 1fr),
+      align: (center, left),
+      column-gutter: 0.55em,
+      row-gutter: 0.85em,
+      ..rows
+        .map(((icon, body)) => (
+          if icon != none {
+            // Optical alignment with the first text line
+            move(dy: -0.14em, fa-icon(icon, fill: accent-color, size: 0.95em))
+          },
+          body,
+        ))
+        .flatten()
     )
   }
-)
-
-/// Displays a social link with icon and text.
-///
-/// -> content
-#let __social-link(
-  /// FontAwesome icon name
-  /// -> string
-  icon,
-  /// Link URL
-  /// -> string
-  url,
-  /// Display text
-  /// -> string
-  display,
-  /// Icon size
-  /// -> length
-  size: 1.5em,
-) = (
-  context {
-    let theme = __st-theme.final()
-
-    set text(size: 0.95em)
-
-    block(width: 100%, height: size, radius: 0.6em, align(horizon, [
-      #__fa-icon-outline(icon, size: size)
-      #box(inset: (left: 0.2em), height: 100%, link(url)[#display])
-    ]))
-  }
-)
+}
 
 
 // ---- Visual Elements ----
@@ -76,12 +45,9 @@
 ///
 /// -> content
 #let level-bar(
-  /// Filled level
-  /// -> float
+  /// Filled level, from 0 to 1
+  /// -> int | float
   level,
-  /// Maximum level (default: 5)
-  /// -> int
-  max-level: 5,
   /// Total width
   /// -> length
   width: 3.5cm,
@@ -89,30 +55,24 @@
   /// -> color | none
   accent-color: none,
 ) = {
+  assert(
+    level >= 0 and level <= 1,
+    message: "Levels go from 0 to 1 (e.g. 0.8 instead of 4 out of 5). Found: "
+      + repr(level),
+  )
+
   context {
     let accent-color-value = if accent-color == none {
       __st-theme.final().accent-color
     } else {
       accent-color
     }
-    let col-width = (width - LEVEL_BAR_GAP_SIZE * (max-level - 1)) / max-level
-    let levels = range(max-level).map(l => box(
-      height: LEVEL_BAR_BOX_HEIGHT,
-      width: 100%,
-      stroke: accent-color-value + __stroke_length(0.75),
-      rect(
-        width: 100%
-          * if (level - l < 0) { 0 } else if (level - l > 1) { 1 } else {
-            level - l
-          },
-        height: 100%,
-        fill: accent-color-value,
-      ),
-    ))
-    grid(
-      columns: (col-width,) * max-level,
-      gutter: LEVEL_BAR_GAP_SIZE,
-      ..levels
+
+    block(
+      width: width,
+      height: LEVEL_BAR_HEIGHT,
+      fill: accent-color-value.lighten(78%),
+      rect(width: level * 100%, height: 100%, fill: accent-color-value),
     )
   }
 }
@@ -124,9 +84,9 @@
   /// List of items to display as pills
   /// -> array
   items,
-  /// Whether to justify the pills (default: true)
+  /// Whether to justify the pills (default: false)
   /// -> boolean
-  justify: true,
+  justify: false,
 ) = (
   context {
     let theme = __st-theme.final()
@@ -137,12 +97,9 @@
     block(
       items
         .map(item => box(
-          inset: (
-            x: 0.45em / ITEM_PILLS_FONT_SIZE_SCALE,
-            y: 0.45em / ITEM_PILLS_FONT_SIZE_SCALE,
-          ),
-          stroke: theme.accent-color + __stroke_length(0.5),
-          item,
+          inset: (x: 0.5em, y: 0.42em),
+          stroke: theme.accent-color.lighten(40%) + __stroke_length(0.5),
+          text(spacing: 100%, item),
         ))
         .join(" "),
     )
@@ -183,38 +140,46 @@
   /// -> content
   description,
 ) = {
-  context block(above: 1em, below: 0.65em)[
+  context block(above: 1.15em, below: 1.15em)[
     #let theme = __st-theme.final()
 
     #grid(
-      columns: (ENTRY_LEFT_COLUMN_WIDTH, auto),
+      columns: (ENTRY_LEFT_COLUMN_WIDTH, 1fr),
       align: (right, left),
       column-gutter: .8em,
-      [
-        #text(
+      {
+        // Align the baseline with the (larger) title
+        v(0.06em)
+        text(
           size: ENTRY_DATE_FONT_SIZE_SCALE * 1em,
-          fill: theme.font-color.lighten(50%),
+          fill: __muted-color(theme),
           date,
         )
-      ],
-      [
-        #set text(size: ENTRY_CONTENT_FONT_SIZE_SCALE * 1em)
+      },
+      {
+        set text(size: ENTRY_CONTENT_FONT_SIZE_SCALE * 1em)
+        set par(spacing: 0.55em)
+        set list(
+          spacing: 0.55em,
+          marker: text(fill: theme.accent-color, sym.bullet),
+        )
 
-        #text(weight: "semibold", title)
+        text(weight: "semibold", title)
 
-        #text(size: 0.9em, smallcaps([
-          #if institution != "" or location != "" [
-            #institution
-            #h(1fr)
-            #if location != "" [
-              #fa-icon("location-dot", size: 0.85em, fill: theme.accent-color)
-              #location
-            ]
-          ]
-        ]))
+        if institution != "" or location != "" {
+          block(above: 0.55em, below: 0.6em, text(size: 0.92em, {
+            text(
+              fill: theme.accent-color.darken(12%),
+              weight: "medium",
+              institution,
+            )
+            h(1fr)
+            text(fill: __muted-color(theme), location)
+          }))
+        }
 
-        #text(size: 0.9em, description)
-      ],
+        block(above: 0.6em, text(size: 0.93em, description))
+      },
     )
   ]
 }
@@ -237,28 +202,31 @@
   description,
 ) = entry(title: name, institution: role, location: location, description)
 
-/// Entry with a level bar (e.g., for skills).
+/// Skill or language, with an optional level bar.
 ///
 /// -> content
-#let item-with-level(
-  /// Item name
+#let skill(
+  /// Skill name
   /// -> string
-  title,
-  /// Level value
-  /// -> int
-  level,
-  /// Optional subtitle
+  name,
+  /// Level from 0 to 1. The bar is omitted when `none`.
+  /// -> int | float | none
+  level: none,
+  /// Optional note, shown on the right
   /// -> string
-  subtitle: "",
+  note: "",
 ) = (
   context {
     let theme = __st-theme.final()
 
-    block[
-      #text(title)
+    block(above: 1em, below: 1em)[
+      #text(name)
       #h(1fr)
-      #text(fill: theme.font-color.lighten(40%), subtitle)
-      #level-bar(level, width: 100%)
+      #text(size: 0.92em, fill: __muted-color(theme), note)
+      #if level != none {
+        v(-0.35em)
+        level-bar(level, width: 100%)
+      }
     ]
   }
 )
@@ -266,71 +234,68 @@
 
 // ---- Social & Contact Info ----
 
-/// Displays all available social links for the author. Links from the built-in
-/// social keys are followed by the entries of `custom-links`.
+/// Built-in `author.links` keys, as `key: (icon, URL prefix)`.
+#let __link-defs = (
+  website: ("globe", ""),
+  twitter: ("twitter", "https://twitter.com/"),
+  mastodon: ("mastodon", "https://mastodon.social/"),
+  github: ("github", "https://github.com/"),
+  gitlab: ("gitlab", "https://gitlab.com/"),
+  linkedin: ("linkedin", "https://www.linkedin.com/in/"),
+  researchgate: ("researchgate", "https://www.researchgate.net/profile/"),
+  scholar: (
+    "google-scholar",
+    "https://scholar.google.com/citations?user=",
+  ),
+  orcid: ("orcid", "https://orcid.org/"),
+  hugging-face: ("hugging-face", "https://huggingface.com/"),
+  kaggle: ("kaggle", "https://www.kaggle.com/"),
+  medium: ("medium", "https://medium.com/@"),
+  dev: ("dev", "https://dev.to/"),
+  npm: ("npm", "https://www.npmjs.com/~"),
+)
+
+/// Displays the links in `author.links`, in the order they were written.
 ///
 /// -> content
 #let social-links() = (
   context {
-    let author = __st-author.final()
-    let social-defs = (
-      ("website", "globe", ""),
-      ("twitter", "twitter", "https://twitter.com/"),
-      ("mastodon", "mastodon", "https://mastodon.social/"),
-      ("github", "github", "https://github.com/"),
-      ("gitlab", "gitlab", "https://gitlab.com/"),
-      ("linkedin", "linkedin", "https://www.linkedin.com/in/"),
-      ("researchgate", "researchgate", "https://www.researchgate.net/profile/"),
-      (
-        "scholar",
-        "google-scholar",
-        "https://scholar.google.com/citations?user=",
-      ),
-      ("orcid", "orcid", "https://orcid.org/"),
-      ("hugging-face", "hugging-face", "https://huggingface.com/"),
-      ("kaggle", "kaggle", "https://www.kaggle.com/"),
-      ("medium", "medium", "https://medium.com/@"),
-      ("dev", "dev", "https://dev.to/"),
-      ("npm", "npm", "https://www.npmjs.com/~"),
-    )
+    let links = __st-author.final().at("links", default: (:))
 
-    set text(size: 0.95em, fill: luma(100))
+    __icon-rows(
+      links
+        .pairs()
+        .map(((key, value)) => {
+          // Custom link: the key is the label
+          if type(value) == dictionary {
+            return (value.at("icon", default: "link"), link(value.url, key))
+          }
 
-    for (key, icon, url-prefix) in social-defs {
-      if key in author {
-        let url = url-prefix + author.at(key)
-        let display = author.at(key)
+          assert(
+            key in __link-defs,
+            message: "Unknown link \""
+              + key
+              + "\". Use one of "
+              + __link-defs.keys().join(", ")
+              + ", or a dictionary with `url` and an optional `icon`.",
+          )
 
-        if key == "website" {
-          display = display.replace(regex("https?://"), "")
-        } else if key == "mastodon" {
-          url = {
-            let parts = display.split("@")
+          let (icon, url-prefix) = __link-defs.at(key)
+          let url = url-prefix + value
+          let display = value
+
+          if key == "website" {
+            display = display.replace(regex("https?://"), "")
+          } else if key == "mastodon" {
+            let parts = value.split("@")
             if parts.len() >= 3 {
-              "https://" + parts.at(2) + "/@" + parts.at(1)
-            } else {
-              url-prefix + display
+              url = "https://" + parts.at(2) + "/@" + parts.at(1)
             }
           }
-        }
 
-        __social-link(icon, url, display)
-      }
-    }
-
-    if "custom-links" in author {
-      for link in author.custom-links {
-        __social-link(
-          if "icon-name" in link and link.icon-name != none {
-            link.icon-name
-          } else {
-            "link"
-          },
-          link.url,
-          link.label,
-        )
-      }
-    }
+          (icon, link(url, display))
+        }),
+    )
   }
 )
 
@@ -340,7 +305,6 @@
 /// -> content
 #let contact-info() = context {
   let author = __st-author.final()
-  let accent-color = __st-theme.final().accent-color
 
   let contact-defs = (
     ("email", "envelope", a => link("mailto:" + a.email, a.email)),
@@ -356,43 +320,22 @@
   let contact-items = ()
   for (key, icon, render) in contact-defs {
     if key in author {
-      contact-items += (
-        [#v(-0.2em) #fa-icon(icon, fill: accent-color)],
-        render(author),
-      )
+      contact-items.push((icon, render(author)))
     }
   }
 
-  if "custom-contact" in author {
-    for item in author.custom-contact {
-      let icon-cell = if "icon-name" in item and item.icon-name != none {
-        [#v(-0.2em) #fa-icon(item.icon-name, fill: accent-color)]
-      } else {
-        []
-      }
-      let content = if "url" in item and item.url != none {
+  for item in author.at("custom-contact", default: ()) {
+    contact-items.push((
+      item.at("icon-name", default: none),
+      if item.at("url", default: none) != none {
         link(item.url, item.label)
       } else {
         item.label
-      }
-      contact-items += (
-        icon-cell,
-        content,
-      )
-    }
+      },
+    ))
   }
 
-  if contact-items.len() > 0 {
-    table(
-      columns: (1em, 1fr),
-      align: (center, left),
-      inset: 0pt,
-      column-gutter: 0.5em,
-      row-gutter: 1em,
-      stroke: none,
-      ..contact-items
-    )
-  }
+  __icon-rows(contact-items)
 }
 
 
@@ -411,7 +354,7 @@
   let content = text(
     font: theme.fonts.heading,
     fill: theme.accent-color,
-    size: SIDE_CONTENT_FONT_SIZE_SCALE * 1.3em,
+    size: SIDE_CONTENT_FONT_SIZE_SCALE * 1.2em,
     weight: "regular",
     label,
   )
@@ -433,10 +376,10 @@
     let label = metric.at("label", default: "")
     let value = metric.at("value", default: "")
 
-    set text(size: SIDE_CONTENT_FONT_SIZE_SCALE * 1.2em)
+    set text(size: SIDE_CONTENT_FONT_SIZE_SCALE * 1.1em)
 
     [
-      #text(fill: theme.font-color.lighten(30%), label) #h(0.2em) #text(
+      #text(fill: __muted-color(theme), label) #h(0.2em) #text(
         weight: "semibold",
         fill: theme.accent-color,
         value,
