@@ -239,6 +239,7 @@
   website: ("globe", ""),
   twitter: ("twitter", "https://twitter.com/"),
   mastodon: ("mastodon", "https://mastodon.social/"),
+  matrix: ("comment", "https://matrix.to/#/"),
   github: ("github", "https://github.com/"),
   gitlab: ("gitlab", "https://gitlab.com/"),
   linkedin: ("linkedin", "https://www.linkedin.com/in/"),
@@ -308,11 +309,6 @@
 
   let contact-defs = (
     ("email", "envelope", a => link("mailto:" + a.email, a.email)),
-    (
-      "matrix",
-      "comment",
-      a => link("https://matrix.to/#/" + a.matrix, a.matrix),
-    ),
     ("phone", "mobile-screen", a => link("tel:" + a.phone, a.phone)),
     ("address", "house", a => a.address),
   )

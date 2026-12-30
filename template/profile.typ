@@ -7,13 +7,13 @@
     address: [1640 Riverside Drive\ Hill Valley\ California, USA],
     phone: "(555) 121-1955",
     position: ("Inventor", "Theoretical Physicist"),
-    // matrix: "",
     // Shown in this order by `social-links()`
     links: (
       website: "https://docbrownlabs.com",
       twitter: "docbrown1955",
       mastodon: "@docbrown@sciences.social",
       linkedin: "emmett-brown-hv",
+      // matrix: "",
       // github: "",
       // gitlab: "",
       // researchgate: "",

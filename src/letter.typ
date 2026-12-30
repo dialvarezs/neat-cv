@@ -6,8 +6,8 @@
 ///
 /// -> content
 #let letter(
-  /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `matrix`, `position` (string or array),
-  /// `links` (dictionary rendered by `social-links` in the given order: either `website`, `twitter`, `mastodon`, `github`, `gitlab`, `linkedin`,
+  /// Author information dictionary. Available keys: `firstname`, `lastname`, `email`, `phone`, `address`, `position` (string or array),
+  /// `links` (dictionary rendered by `social-links` in the given order: either `website`, `twitter`, `mastodon`, `matrix`, `github`, `gitlab`, `linkedin`,
   /// `researchgate`, `scholar`, `orcid`, `hugging-face`, `kaggle`, `medium`, `dev` or `npm` with a string, or any label with a dictionary
   /// with `url` and `icon` (optional)),
   /// `custom-contact` (array of dictionaries with `icon-name` (optional), `label`, and `url` (optional), rendered by `contact-info`).
