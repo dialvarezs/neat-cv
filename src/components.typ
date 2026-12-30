@@ -57,8 +57,7 @@
 ) = {
   assert(
     level >= 0 and level <= 1,
-    message: "Levels go from 0 to 1 (e.g. 0.8 instead of 4 out of 5). Found: "
-      + repr(level),
+    message: "Level must be between 0 and 1. Found: " + repr(level),
   )
 
   context {
@@ -322,7 +321,7 @@
 
   for item in author.at("custom-contact", default: ()) {
     contact-items.push((
-      item.at("icon-name", default: none),
+      item.at("icon", default: none),
       if item.at("url", default: none) != none {
         link(item.url, item.label)
       } else {

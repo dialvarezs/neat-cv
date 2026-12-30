@@ -4,7 +4,6 @@
   SIDE_CONTENT_FONT_SIZE_SCALE, THIN_SIDE_WIDTH, __hairline, __st-author,
   __st-layout-sizes, __st-profile-picture, __st-theme, __stroke_length,
 )
-#import "components.typ": __link-defs
 
 
 // ---- Page label translations ----
@@ -110,16 +109,6 @@
   footer: auto,
   body,
 ) = {
-  // Up to 1.x links were direct keys of `author`; fail instead of hiding them
-  let old-links = author
-    .keys()
-    .filter(key => key in __link-defs or key == "custom-links")
-  assert(
-    old-links.len() == 0,
-    message: "Since neat-cv 2.0 these keys go inside `author.links`: "
-      + old-links.join(", "),
-  )
-
   let dim = DEFAULT_LAYOUT_SIZES + layout-overrides
   let theme = (
     font-color: font-color,
@@ -263,7 +252,7 @@
   /// `links` (dictionary rendered by `social-links` in the given order: either `website`, `twitter`, `mastodon`, `matrix`, `github`, `gitlab`, `linkedin`,
   /// `researchgate`, `scholar`, `orcid`, `hugging-face`, `kaggle`, `medium`, `dev` or `npm` with a string, or any label with a dictionary
   /// with `url` and `icon` (optional)),
-  /// `custom-contact` (array of dictionaries with `icon-name` (optional), `label`, and `url` (optional), rendered by `contact-info`).
+  /// `custom-contact` (array of dictionaries with `icon` (optional), `label`, and `url` (optional), rendered by `contact-info`).
   /// -> dictionary
   author: (:),
   /// Profile picture
