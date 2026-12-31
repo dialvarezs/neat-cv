@@ -1,54 +1,12 @@
-#import "@preview/neat-cv:1.3.0": (
+#import "@preview/neat-cv:2.0.0": (
   contact-info, cv, cv-thin-side, cv-with-side, email-link, entry, item-pills,
-  item-with-level, publications, reference, social-links, thin-label,
-  thin-metrics,
+  publications, reference, skill, social-links, thin-label, thin-metrics,
 )
+#import "profile.typ": profile
 
 #set text(lang: "en")  // Change to display date in your language
 
-#show: cv.with(
-  author: (
-    firstname: "Emmett",
-    lastname: "Brown",
-    email: "doc.brown@hillvalley.edu",
-    address: [1640 Riverside Drive\ Hill Valley\ California, USA],
-    phone: "(555) 121-1955",
-    position: ("Inventor", "Theoretical Physicist"),
-    website: "https://docbrownlabs.com",
-    twitter: "docbrown1955",
-    mastodon: "@docbrown@sciences.social",
-    // matrix: "",
-    // github: "",
-    // gitlab: "",
-    linkedin: "emmett-brown-hv",
-    // researchgate: "",
-    // scholar: "",
-    // orcid: "",
-    custom-links: (
-      (
-        icon-name: "car", // Font Awesome icon name
-        label: "DeLorean Time Machine",
-        url: "https://en.wikipedia.org/wiki/DeLorean_time_machine",
-      ),
-      (
-        label: "Back to the Future",
-        url: "https://www.backtothefuture.com/",
-      ),
-    ),
-  ),
-  profile-picture: image("profile.png"),
-  accent-color: rgb("#4682b4"),
-  // font-color: rgb("#333333"),
-  header-color: rgb("#35414d"),
-  // date: auto,
-  // heading-font: "Fira Sans",
-  // body-font: ("Noto Sans", "Roboto"),
-  // body-font-size: 10.5pt,
-  // paper-size: "us-letter",
-  // layout-overrides: (side-width: 4cm, header-padding: auto, header-body-gap: 3mm, page-margin-x: 12mm, page-margin-y: 15mm),
-  // gdpr: false,
-  // footer: auto,
-)
+#show: cv.with(..profile)
 
 
 // Pages 1–2: full sidebar with profile, contact, skills, and main CV content
@@ -81,23 +39,23 @@
   #colbreak()
 
   = Languages
-  #item-with-level("English", 5, subtitle: "Native")
-  #item-with-level("German", 3, subtitle: "Intermediate")
-  #item-with-level("French", 2, subtitle: "Basic")
+  #skill("English", level: 1, note: "Native")
+  #skill("German", level: 0.6, note: "Intermediate")
+  #skill("French", level: 0.4, note: "Basic")
 
   = Physics & Engineering
-  #item-with-level("Temporal Mechanics", 5)
-  #item-with-level("Quantum Theory", 4)
-  #item-with-level("Nuclear Physics", 4)
-  #item-with-level("Mechanical Engineering", 5)
-  #item-with-level("Electrical Engineering", 4)
-  #item-with-level("Automotive Restoration", 3.5)
+  #skill("Temporal Mechanics", level: 1)
+  #skill("Quantum Theory", level: 0.8)
+  #skill("Nuclear Physics", level: 0.8)
+  #skill("Mechanical Engineering", level: 1)
+  #skill("Electrical Engineering", level: 0.8)
+  #skill("Automotive Restoration", level: 0.7)
 
   = Technology
-  #item-with-level("Flux Capacitor Design", 5)
-  #item-with-level("Time Machine Construction", 5)
-  #item-with-level("Robotics", 3)
-  #item-with-level("Computer Programming", 3)
+  #skill("Flux Capacitor Design", level: 1)
+  #skill("Time Machine Construction", level: 1)
+  #skill("Robotics", level: 0.6)
+  #skill("Computer Programming", level: 0.6)
 
   = Other Skills
   #item-pills((
@@ -227,7 +185,7 @@
     date: "1979",
     institution: "National Science Foundation",
     location: "Washington, D.C., USA",
-    "Awarded \$340,000 for research into practical applications of electromagnetic flux in high-energy temporal systems.",
+    "Awarded $340,000 for research into practical applications of electromagnetic flux in high-energy temporal systems.",
   )
 
   #entry(
