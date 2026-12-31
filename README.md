@@ -72,7 +72,7 @@ If you are using the webapp (https://typst.app/), upload the entire `otf/` direc
 Here is a basic usage example:
 
 ```typst
-#import "@preview/neat-cv:1.3.0": cv, cv-with-side, entry, item-with-level, contact-info, social-links
+#import "@preview/neat-cv:2.0.0": cv, cv-with-side, entry, skill, contact-info, social-links
 
 #show: cv.with(
   author: (
@@ -80,7 +80,9 @@ Here is a basic usage example:
     lastname: "Smith",
     email: "john.smith@example.com",
     position: ("Data Scientist"),
-    github: "jsmith",
+    links: (
+      github: "jsmith",
+    ),
   ),
   profile-picture: image("my_profile.png"),
 )
@@ -93,8 +95,9 @@ Here is a basic usage example:
   #contact-info()
 
   = Skills
-  #item-with-level("Python", 4)
-  #item-with-level("Bash", 3)
+  #skill("Python", level: 0.8)
+  #skill("Bash", level: 0.6, note: "Intermediate")
+  #skill("Git")
 
   #v(1fr)
   #social-links()
@@ -126,7 +129,7 @@ Here is a basic usage example:
 For pages with a thin decorative sidebar (e.g. a publications section), use `cv-thin-side`:
 
 ```typst
-#import "@preview/neat-cv:1.3.0": cv-thin-side, thin-label, thin-metrics, publications
+#import "@preview/neat-cv:2.0.0": cv-thin-side, thin-label, thin-metrics, publications
 
 // Use #pagebreak() to switch layout between pages
 #pagebreak()
@@ -148,12 +151,14 @@ And if you want a full-width layout, you can just use the components directly wi
 
 For a complete example, see the `template/cv.typ` file in the repository.
 
-### Custom contact items and links
+### Links and custom contact items
 
-The built-in fields cover the usual cases. For anything else, `author` accepts two additional lists:
+`social-links()` shows the entries of `author.links`, in the order you write them. Each entry is either:
 
-- `custom-contact` adds rows to `contact-info()`, after email, phone and address. Each entry takes `label` plus optional `url` and `icon-name` (any Font Awesome icon).
-- `custom-links` adds icons to `social-links()`. Each entry takes `label`, `url` and an optional `icon-name`; the icon defaults to a generic link.
+- A built-in key with your username or URL: `website`, `twitter`, `mastodon`, `matrix`, `github`, `gitlab`, `linkedin`, `researchgate`, `scholar`, `orcid`, `hugging-face`, `kaggle`, `medium`, `dev` or `npm`.
+- Any other label with a dictionary that takes `url` and an optional `icon` (any Font Awesome icon, defaults to a generic link).
+
+`contact-info()` shows email, phone and address. To add rows after them, use `author.custom-contact`. Each entry takes `label` plus optional `url` and `icon`.
 
 ```typst
 #show: cv.with(
@@ -161,16 +166,13 @@ The built-in fields cover the usual cases. For anything else, `author` accepts t
     firstname: "John",
     lastname: "Smith",
     email: "john.smith@example.com",
-    custom-contact: (
-      (
-        label: "ORCID 0000-0002-1825-0097",
-        url: "https://orcid.org/0000-0002-1825-0097",
-        icon-name: "orcid",
-      ),
-      (label: "Skype: john.smith", icon-name: "comment"),
+    links: (
+      github: "jsmith",
+      "Personal blog": (url: "https://smith.dev", icon: "globe"),
+      linkedin: "john-smith",
     ),
-    custom-links: (
-      (label: "Personal blog", url: "https://smith.dev", icon-name: "globe"),
+    custom-contact: (
+      (label: "Skype: john.smith", icon: "comment"),
     ),
   ),
 )
@@ -178,10 +180,10 @@ The built-in fields cover the usual cases. For anything else, `author` accepts t
 
 ### Cover Letter
 
-You can also create a matching cover letter:
+You can also create a matching cover letter. `letter` takes the same arguments as `cv`, plus `recipient` and `contact-title`:
 
 ```typst
-#import "@preview/neat-cv:1.3.0": letter
+#import "@preview/neat-cv:2.0.0": letter
 
 #show: letter.with(
   author: (
@@ -213,3 +215,28 @@ Sincerely,
 ```
 
 For a complete example, see the `template/letter.typ` file in the repository.
+
+### Sharing data between CV and cover letter
+
+Keep the common arguments in one file and spread them in both documents:
+
+```typst
+// profile.typ
+#let profile = (
+  author: (firstname: "John", lastname: "Smith"),
+  accent-color: rgb("#4682b4"),
+  header-color: rgb("#35414d"),
+)
+```
+
+```typst
+#import "profile.typ": profile
+
+#show: cv.with(..profile)
+// or
+#show: letter.with(..profile, recipient: [Jane Doe])
+```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the release notes, including how to migrate from 1.x to 2.0.

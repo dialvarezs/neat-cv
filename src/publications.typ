@@ -1,6 +1,6 @@
 #import "state.typ": (
   ENTRY_CONTENT_FONT_SIZE_SCALE, ENTRY_DATE_FONT_SIZE_SCALE,
-  ENTRY_LEFT_COLUMN_WIDTH, __st-theme,
+  ENTRY_LEFT_COLUMN_WIDTH, __muted-color, __st-theme,
 )
 
 
@@ -166,7 +166,7 @@
     )
 
     if author-highlighted {
-      text(weight: "medium", author-display)
+      text(weight: "semibold", author-display)
     } else {
       author-display
     }
@@ -325,7 +325,7 @@
         column-gutter: .8em,
         text(
           size: ENTRY_DATE_FONT_SIZE_SCALE * 1em,
-          fill: theme.font-color.lighten(50%),
+          fill: __muted-color(theme),
           year,
         ),
         __format-publications-year(
