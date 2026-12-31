@@ -78,9 +78,11 @@
   /// Layout overrides (see `DEFAULT_LAYOUT_SIZES`)
   /// -> dictionary
   layout-overrides: (:),
+  /// Show the contact information in the header
+  /// -> boolean
+  header-contact: false,
   /// Extra line below the default footer (e.g. a data processing consent)
   /// -> content | none
-  header-contact: false,
   footer-note: none,
   /// Optional custom footer
   /// -> content | auto
